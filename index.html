@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedural Breakcore Track</title>
+  <style>
+    :root{
+      --bg:#050507;
+      --panel:#0f1118;
+      --panel2:#161a24;
+      --text:#eef2ff;
+      --muted:#9aa3b2;
+      --accent:#ff3b6b;
+      --accent2:#8a5cff;
+      --line:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,59,107,.18), transparent 28%),
+        radial-gradient(circle at 80% 20%, rgba(138,92,255,.18), transparent 28%),
+        linear-gradient(180deg, #030304, #080a11 60%, #030304);
+      color:var(--text);
+      overflow:hidden;
+    }
+    .wrap{
+      height:100%;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      gap:16px;
+      padding:18px;
+      max-width:1400px;
+      margin:0 auto;
+    }
+    header, .panel, footer{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:22px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.42);
+    }
+    header{
+      padding:18px 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(22px,3vw,36px);
+      letter-spacing:-.03em;
+    }
+    .sub{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .badge{
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: linear-gradient(90deg, rgba(255,59,107,.16), rgba(138,92,255,.14));
+      white-space:nowrap;
+      font-size:13px;
+    }
+    .main{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:16px;
+      min-height:0;
+    }
+    .panel{
+      padding:18px;
+      min-height:0;
+    }
+    .left{
+      display:grid;
+      gap:14px;
+      align-content:start;
+    }
+    .section{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      background:rgba(255,255,255,.03);
+    }
+    .section h2{
+      margin:0 0 12px 0;
+      font-size:13px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:#d8dcff;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      border-radius:16px;
+      padding:12px 16px;
+      color:var(--text);
+      background: linear-gradient(180deg, rgba(255,59,107,.96), rgba(211,35,86,.96));
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .15s ease, filter .15s ease;
+      box-shadow: 0 14px 24px rgba(255,59,107,.18);
+    }
+    button.secondary{
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      box-shadow:none;
+      border:1px solid var(--line);
+      font-weight:700;
+    }
+    button:hover{transform:translateY(-1px);filter:brightness(1.06)}
+    button:active{transform:translateY(1px)}
+    .control{display:grid;gap:8px;margin-top:12px}
+    label{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      color:#e8ebff;
+      font-size:14px;
+    }
+    input[type="range"]{
+      width:100%;
+      accent-color:var(--accent);
+    }
+    .chips{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .chip{
+      min-height:46px;
+      display:flex;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:#dfe4ff;
+      font-size:13px;
+      line-height:1.35;
+    }
+    .visual{
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:12px;
+      min-height:0;
+    }
+    .visual-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .hint{color:var(--muted);font-size:14px}
+    canvas{
+      width:100%;
+      height:100%;
+      border-radius:20px;
+      border:1px solid var(--line);
+      background:
+        radial-gradient(circle at center, rgba(255,59,107,.12), transparent 44%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+    }
+    footer{
+      padding:14px 18px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .status{color:#f3f6ff}
+    @media (max-width: 980px){
+      body{overflow:auto}
+      .main{grid-template-columns:1fr}
+      .wrap{height:auto;min-height:100%}
+      .panel{min-height:420px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Procedural Breakcore Track</h1>
+        <div class="sub">All audio is generated in real time with Web Audio API. No samples.</div>
+      </div>
+      <div class="badge">174 BPM • chopped drums • glitch stutters • distortion</div>
+    </header>
+
+    <div class="main">
+      <div class="panel left">
+        <div class="section">
+          <h2>Playback</h2>
+          <div class="row">
+            <button id="playBtn">Play Track</button>
+            <button id="stopBtn" class="secondary">Stop</button>
+          </div>
+          <div class="control">
+            <label><span>BPM</span><span id="bpmVal">174</span></label>
+            <input id="bpm" type="range" min="140" max="210" value="174" />
+          </div>
+          <div class="control">
+            <label><span>Master Volume</span><span id="volVal">80%</span></label>
+            <input id="vol" type="range" min="0" max="100" value="80" />
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Song Layout</h2>
+          <div class="chips">
+            <div class="chip">Intro → 8 bars</div>
+            <div class="chip">Build → 16 bars</div>
+            <div class="chip">Drop → 24 bars</div>
+            <div class="chip">Glitch break → 16 bars</div>
+            <div class="chip">Final chaos → 16 bars</div>
+            <div class="chip">Total: 80 bars</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Sound Palette</h2>
+          <div class="chip">
+            Distorted kick, snare-noise bursts, razor hats, sub bass, detuned stabs, noisy risers, stutter cuts, delay throws, and heavy compression.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel visual">
+        <div class="visual-top">
+          <div class="hint">Visualizer follows the full mix.</div>
+          <div class="hint" id="status">Stopped</div>
+        </div>
+        <canvas id="viz" width="1200" height="700"></canvas>
+      </div>
+    </div>
+
+    <footer>
+      <div>Tip: turn it up carefully — this one is intentionally aggressive.</div>
+      <div class="status" id="clock">00:00 / 00:00</div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const playBtn = document.getElementById('playBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const bpmSlider = document.getElementById('bpm');
+      const bpmVal = document.getElementById('bpmVal');
+      const volSlider = document.getElementById('vol');
+      const volVal = document.getElementById('volVal');
+      const statusEl = document.getElementById('status');
+      const clockEl = document.getElementById('clock');
+      const canvas = document.getElementById('viz');
+      const g = canvas.getContext('2d');
+
+      const SONG_BARS = 80;
+      const chords = [
+        [57, 60, 64], // Am
+        [55, 59, 62], // G
+        [53, 57, 60], // F
+        [48, 52, 55]  // C
+      ];
+      const bassRoots = [45, 43, 41, 36];
+
+      let ctx = null;
+      let analyser = null;
+      let master = null;
+      let dryBus = null;
+      let revIn = null;
+      let delIn = null;
+      let revWet = null;
+      let delWet = null;
+      let comp = null;
+      let noiseBuf = null;
+      let songStart = 0;
+      let songEnd = 0;
+      let playing = false;
+      let raf = 0;
+      let clockTimer = null;
+
+      function setStatus(t){ statusEl.textContent = t; }
+      function fmt(sec){
+        sec = Math.max(0, sec);
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+      function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+      function impulseResponse(duration = 2.4, decay = 2.0) {
+        const len = Math.floor(ctx.sampleRate * duration);
+        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < ir.numberOfChannels; ch++) {
+          const data = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            const n = 1 - i / len;
+            data[i] = (Math.random() * 2 - 1) * Math.pow(n, decay);
+          }
+        }
+        return ir;
+      }
+
+      function makeNoise() {
+        const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        return b;
+      }
+
+      function distortionCurve(amount = 48) {
+        const n = 44100;
+        const curve = new Float32Array(n);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < n; i++) {
+          const x = i * 2 / n - 1;
+          curve[i] = (3 + amount) * x * 20 * deg / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function createChain() {
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.82;
+
+        dryBus = ctx.createGain();
+        revIn = ctx.createGain();
+        delIn = ctx.createGain();
+
+        const rev = ctx.createConvolver();
+        rev.buffer = impulseResponse(2.8, 2.2);
+        revWet = ctx.createGain();
+        revWet.gain.value = 0.18;
+
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.27;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.28;
+        delWet = ctx.createGain();
+        delWet.gain.value = 0.18;
+
+        const dist = ctx.createWaveShaper();
+        dist.curve = distortionCurve(62);
+        dist.oversample = '4x';
+
+        comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -24;
+        comp.knee.value = 24;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+
+        master = ctx.createGain();
+        master.gain.value = Number(volSlider.value) / 100;
+
+        dryBus.connect(dist);
+        dist.connect(comp);
+
+        revIn.connect(rev);
+        rev.connect(revWet);
+        revWet.connect(comp);
+
+        delIn.connect(delay);
+        delay.connect(delWet);
+        delWet.connect(comp);
+
+        delay.connect(fb);
+        fb.connect(delay);
+
+        comp.connect(master);
+        master.connect(analyser);
+        analyser.connect(ctx.destination);
+      }
+
+      function connectNode(node, dry = 1, rev = 0, del = 0) {
+        if (dry > 0) {
+          const g1 = ctx.createGain();
+          g1.gain.value = dry;
+          node.connect(g1);
+          g1.connect(dryBus);
+        }
+        if (rev > 0) {
+          const g2 = ctx.createGain();
+          g2.gain.value = rev;
+          node.connect(g2);
+          g2.connect(revIn);
+        }
+        if (del > 0) {
+          const g3 = ctx.createGain();
+          g3.gain.value = del;
+          node.connect(g3);
+          g3.connect(delIn);
+        }
+      }
+
+      function env(gainNode, t, a, d, s, r, peak) {
+        gainNode.gain.cancelScheduledValues(t);
+        gainNode.gain.setValueAtTime(0.0001, t);
+        gainNode.gain.linearRampToValueAtTime(peak, t + a);
+        gainNode.gain.linearRampToValueAtTime(s, t + a + d);
+        gainNode.gain.linearRampToValueAtTime(0.0001, t + r);
+      }
+
+      function kick(t, vel = 1) {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        const g1 = ctx.createGain();
+        o.frequency.setValueAtTime(155, t);
+        o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+        o.frequency.exponentialRampToValueAtTime(31, t + 0.27);
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(1.3 * vel, t + 0.004);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+        o.connect(g1);
+        connectNode(g1, 1, 0.03, 0);
+        o.start(t);
+        o.stop(t + 0.4);
+      }
+
+      function snare(t, vel = 1) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1300;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2100;
+        bp.Q.value = 0.9;
+
+        const body = ctx.createOscillator();
+        body.type = 'triangle';
+        body.frequency.value = 190;
+
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(0.9 * vel, t + 0.005);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+
+        src.connect(hp);
+        hp.connect(bp);
+        body.connect(bp);
+        bp.connect(g1);
+        connectNode(g1, 1, 0.12, 0.04);
+
+        src.start(t);
+        src.stop(t + 0.24);
+        body.start(t);
+        body.stop(t + 0.24);
+      }
+
+      function hat(t, open = false, vel = 1) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = open ? 7000 : 8500;
+
+        const g1 = ctx.createGain();
+        const d = open ? 0.17 : 0.045;
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime((open ? 0.22 : 0.11) * vel, t + 0.002);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + d);
+
+        src.connect(hp);
+        hp.connect(g1);
+        connectNode(g1, 1, 0.02, 0);
+        src.start(t);
+        src.stop(t + d + 0.03);
+      }
+
+      function tom(t, midi, vel = 1) {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = midiToFreq(midi);
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 1200;
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(0.45 * vel, t + 0.005);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(f);
+        f.connect(g1);
+        connectNode(g1, 0.9, 0.06, 0);
+        o.start(t);
+        o.stop(t + 0.2);
+      }
+
+      function sub(t, midi, dur, vel = 1) {
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        o1.type = 'sine';
+        o2.type = 'sawtooth';
+        o1.frequency.value = midiToFreq(midi);
+        o2.frequency.value = midiToFreq(midi);
+        o2.detune.value = -9;
+
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(180, t);
+        f.frequency.exponentialRampToValueAtTime(280, t + dur * 0.8);
+        f.Q.value = 0.7;
+
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(0.8 * vel, t + 0.01);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o1.connect(f); o2.connect(f); f.connect(g1);
+        connectNode(g1, 1, 0.03, 0.02);
+        o1.start(t); o2.start(t);
+        o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+      }
+
+      function stab(t, chord, dur, vel = 1) {
+        const oscs = [];
+        const types = ['sawtooth', 'triangle', 'sawtooth'];
+        chord.forEach((n, i) => {
+          const o = ctx.createOscillator();
+          o.type = types[i];
+          o.frequency.value = midiToFreq(n);
+          o.detune.value = i === 0 ? -12 : i === 1 ? 0 : 11;
+          oscs.push(o);
+        });
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(900, t);
+        f.frequency.exponentialRampToValueAtTime(4100, t + dur * 0.7);
+        f.Q.value = 0.8;
+
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.linearRampToValueAtTime(0.14 * vel, t + 0.01);
+        g1.gain.linearRampToValueAtTime(0.10 * vel, t + Math.max(0.05, dur - 0.09));
+        g1.gain.linearRampToValueAtTime(0.0001, t + dur);
+
+        oscs.forEach(o => o.connect(f));
+        f.connect(g1);
+        connectNode(g1, 0.92, 0.16, 0.18);
+        oscs.forEach(o => { o.start(t); o.stop(t + dur + 0.03); });
+      }
+
+      function lead(t, midi, dur, vel = 1) {
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        const o3 = ctx.createOscillator();
+        o1.type = 'sawtooth';
+        o2.type = 'triangle';
+        o3.type = 'sine';
+        o1.frequency.value = midiToFreq(midi);
+        o2.frequency.value = midiToFreq(midi);
+        o3.frequency.value = midiToFreq(midi) * 2;
+        o2.detune.value = -13;
+        o3.detune.value = 7;
+
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(1500, t);
+        f.frequency.exponentialRampToValueAtTime(5800, t + dur * 0.8);
+        f.Q.value = 0.7;
+
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.linearRampToValueAtTime(0.12 * vel, t + 0.012);
+        g1.gain.linearRampToValueAtTime(0.08 * vel, t + Math.max(0.05, dur - 0.06));
+        g1.gain.linearRampToValueAtTime(0.0001, t + dur);
+
+        o1.connect(f); o2.connect(f); o3.connect(f);
+        f.connect(g1);
+        connectNode(g1, 0.9, 0.22, 0.22);
+        o1.start(t); o2.start(t); o3.start(t);
+        o1.stop(t + dur + 0.03); o2.stop(t + dur + 0.03); o3.stop(t + dur + 0.03);
+      }
+
+      function riser(t, dur) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(180, t);
+        bp.frequency.exponentialRampToValueAtTime(7800, t + dur);
+        bp.Q.value = 1.5;
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(0.4, t + dur * 0.85);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(bp); bp.connect(g1);
+        connectNode(g1, 0.65, 0.52, 0.14);
+        src.start(t);
+        src.stop(t + dur + 0.05);
+      }
+
+      function glitchBurst(t, len) {
+        for (let i = 0; i < 8; i++) {
+          const tt = t + i * (len / 8);
+          if (i % 2 === 0) kick(tt, 0.8);
+          else snare(tt, 0.6);
+          if (i % 3 === 0) hat(tt + 0.01, false, 0.7);
+        }
+      }
+
+      function barTime(start, beatDur, beat) { return start + beat * beatDur; }
+
+      function scheduleBar(bar, t, beatDur, barDur) {
+        const chord = chords[bar % chords.length];
+        const root = bassRoots[bar % bassRoots.length];
+
+        const intro = bar < 8;
+        const build = bar >= 8 && bar < 24;
+        const drop = bar >= 24 && bar < 48;
+        const breaky = bar >= 48 && bar < 64;
+        const finale = bar >= 64;
+
+        // Stabs
+        if (!intro) {
+          if (build) {
+            stab(t + beatDur * 0.5, chord, beatDur * 1.2, 0.55);
+            stab(t + beatDur * 2.5, chord, beatDur * 0.8, 0.45);
+          } else if (drop || finale) {
+            stab(t + beatDur * 0.5, chord, beatDur * 0.9, 0.8);
+            stab(t + beatDur * 2.0, chord, beatDur * 0.5, 0.7);
+            stab(t + beatDur * 3.0, chord, beatDur * 0.45, 0.6);
+          } else if (breaky) {
+            stab(t + beatDur, chord, beatDur * 1.4, 0.35);
+          }
+        } else if (bar % 2 === 0) {
+          stab(t + beatDur * 1.5, chord, beatDur * 1.8, 0.35);
+        }
+
+        // Bass
+        if (bar >= 2) {
+          if (drop || finale) {
+            sub(t + beatDur * 0.0, root, beatDur * 0.95, 1);
+            sub(t + beatDur * 2.0, root - 5, beatDur * 0.8, 0.95);
+            if (bar % 2 === 0) sub(t + beatDur * 3.5, root - 12, beatDur * 0.4, 0.7);
+          } else if (build) {
+            sub(t + beatDur * 0.0, root, beatDur * 1.0, 0.6);
+            sub(t + beatDur * 2.0, root, beatDur * 0.7, 0.55);
+          } else if (breaky) {
+            sub(t + beatDur * 0.0, root - 12, beatDur * 1.0, 0.45);
+          }
+        }
+
+        // Drum core
+        const half = beatDur * 0.5;
+        const swing = beatDur * 0.03;
+
+        if (build) {
+          kick(barTime(t, beatDur, 0) + swing * 0.2, 0.9);
+          kick(barTime(t, beatDur, 2) + swing * 0.2, 0.9);
+          snare(barTime(t, beatDur, 1), 0.85);
+          snare(barTime(t, beatDur, 3), 0.88);
+          for (let i = 0; i < 8; i++) {
+            hat(barTime(t, beatDur, i * 0.5) + (i % 2 ? swing : 0), i === 7 && bar % 4 === 3, 0.6);
+          }
+        }
+
+        if (drop || finale) {
+          const kickPts = [0, 0.75, 1.5, 2.25, 3.0, 3.5];
+          const snPts = [1, 3];
+          kickPts.forEach(b => kick(barTime(t, beatDur, b), 1));
+          snPts.forEach(b => snare(barTime(t, beatDur, b), 1));
+          for (let i = 0; i < 16; i++) {
+            const open = i % 8 === 7;
+            hat(barTime(t, beatDur, i * 0.25) + (i % 2 ? swing * 0.25 : 0), open, 0.85);
+          }
+          if (bar % 2 === 1) tom(t + beatDur * 1.5, 50, 0.75);
+          if (bar % 4 === 3) glitchBurst(t + beatDur * 2.75, beatDur * 0.8);
+        }
+
+        if (breaky) {
+          const pattern = [0, 1.5, 2, 2.5, 3.0, 3.25, 3.5];
+          pattern.forEach((b, i) => {
+            if (i % 3 === 0) kick(barTime(t, beatDur, b), 0.8);
+            else if (i % 3 === 1) snare(barTime(t, beatDur, b), 0.8);
+            else hat(barTime(t, beatDur, b), false, 0.7);
+          });
+          if (bar % 2 === 0) glitchBurst(t + beatDur * 0.5, beatDur * 1.1);
+        }
+
+        if (intro) {
+          if (bar % 2 === 0) hat(t + beatDur * 1.0, false, 0.35);
+          if (bar === 4 || bar === 6) riser(t + barDur - beatDur * 1.3, beatDur * 1.2);
+        }
+
+        // Lead
+        if (bar >= 12 && !breaky) {
+          const phrase = (bar % 4 < 2)
+            ? [[0.0, 76],[0.25,79],[0.5,81],[1.0,79],[1.5,76],[2.0,74],[2.5,72],[3.0,69]]
+            : [[0.0, 81],[0.5,79],[0.75,76],[1.25,74],[1.75,72],[2.25,69],[2.75,72],[3.25,74]];
+          const lev = drop || finale ? 1 : 0.65;
+          phrase.forEach(([bt, n]) => lead(t + bt * beatDur, n, beatDur * 0.35, lev));
+        }
+
+        // Fills and transitions
+        if (bar % 8 === 7 && bar < 79) {
+          riser(t + barDur - beatDur * 1.5, beatDur * 1.4);
+        }
+        if (bar === 15 || bar === 31 || bar === 47 || bar === 63 || bar === 79) {
+          glitchBurst(t + barDur - beatDur * 1.1, beatDur * 0.95);
+        }
+
+        // Extra chaos in finale
+        if (finale) {
+          const weird = [0.5, 1.25, 2.75];
+          weird.forEach((b, idx) => {
+            if (idx === 0) tom(t + b * beatDur, 45, 0.8);
+            if (idx === 1) hat(t + b * beatDur, true, 0.9);
+            if (idx === 2) snare(t + b * beatDur, 0.9);
+          });
+        }
+      }
+
+      function scheduleSong() {
+        const bpm = Number(bpmSlider.value);
+        const beatDur = 60 / bpm;
+        const barDur = beatDur * 4;
+        songStart = ctx.currentTime + 0.16;
+        songEnd = songStart + SONG_BARS * barDur;
+
+        master.gain.setValueAtTime(Number(volSlider.value) / 100, songStart);
+        master.gain.linearRampToValueAtTime(Number(volSlider.value) / 100, songEnd - 3);
+        master.gain.linearRampToValueAtTime(0.0001, songEnd + 0.4);
+
+        for (let bar = 0; bar < SONG_BARS; bar++) {
+          scheduleBar(bar, songStart + bar * barDur, beatDur, barDur);
+        }
+      }
+
+      function draw() {
+        raf = requestAnimationFrame(draw);
+        const w = canvas.width, h = canvas.height;
+        g.clearRect(0,0,w,h);
+
+        const bg = g.createRadialGradient(w*0.5,h*0.45,30,w*0.5,h*0.45,w*0.55);
+        bg.addColorStop(0,'rgba(255,59,107,.18)');
+        bg.addColorStop(0.45,'rgba(138,92,255,.10)');
+        bg.addColorStop(1,'rgba(0,0,0,0)');
+        g.fillStyle = bg;
+        g.fillRect(0,0,w,h);
+
+        if (!analyser) {
+          g.fillStyle = 'rgba(255,255,255,.08)';
+          g.font = '600 28px Inter, sans-serif';
+          g.textAlign = 'center';
+          g.fillText('Press Play to generate breakcore', w/2, h/2);
+          return;
+        }
+
+        const td = new Uint8Array(analyser.fftSize);
+        const fd = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteTimeDomainData(td);
+        analyser.getByteFrequencyData(fd);
+
+        // waveform
+        g.lineWidth = 2.5;
+        g.strokeStyle = 'rgba(255,255,255,.72)';
+        g.beginPath();
+        for (let i = 0; i < td.length; i++) {
+          const x = i / (td.length - 1) * w;
+          const y = td[i] / 255 * h * 0.44 + h * 0.23;
+          i === 0 ? g.moveTo(x,y) : g.lineTo(x,y);
+        }
+        g.stroke();
+
+        // bars
+        const bars = 96;
+        const bw = w / bars;
+        for (let i = 0; i < bars; i++) {
+          const idx = Math.floor((i / bars) * fd.length);
+          const v = fd[idx] / 255;
+          const bh = Math.max(2, v * h * 0.3);
+          g.fillStyle = `rgba(${255}, ${60 + Math.floor(v*120)}, ${110 + Math.floor(v*60)}, ${0.12 + v*0.65})`;
+          g.fillRect(i * bw + bw * 0.16, h - bh - 10, bw * 0.7, bh);
+        }
+
+        // ring pulse
+        const p = (fd[3] + fd[7] + fd[12]) / (3 * 255);
+        g.strokeStyle = `rgba(255,59,107,${0.12 + p * 0.3})`;
+        g.lineWidth = 8;
+        g.beginPath();
+        g.arc(w/2, h*0.48, 95 + p * 150, 0, Math.PI * 2);
+        g.stroke();
+      }
+
+      function tickClock() {
+        if (!playing || !ctx) return;
+        const now = ctx.currentTime;
+        clockEl.textContent = `${fmt(Math.max(0, now - songStart))} / ${fmt(songEnd - songStart)}`;
+        if (now >= songEnd + 0.5) {
+          stop();
+          return;
+        }
+        clockTimer = setTimeout(tickClock, 125);
+      }
+
+      function start() {
+        stop();
+
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+        createChain();
+        noiseBuf = makeNoise();
+
+        scheduleSong();
+        playing = true;
+        setStatus('Playing');
+        playBtn.textContent = 'Playing...';
+        playBtn.disabled = true;
+
+        if (ctx.state === 'suspended') ctx.resume();
+        tickClock();
+      }
+
+      function stop() {
+        if (clockTimer) clearTimeout(clockTimer);
+        clockTimer = null;
+        playing = false;
+        setStatus('Stopped');
+        playBtn.disabled = false;
+        playBtn.textContent = 'Play Track';
+        clockEl.textContent = `00:00 / ${fmt((SONG_BARS * 4 * 60) / Number(bpmSlider.value))}`;
+
+        if (ctx) {
+          ctx.close().catch(()=>{});
+          ctx = null;
+          analyser = null;
+          master = null;
+          dryBus = null;
+          revIn = null;
+          delIn = null;
+          revWet = null;
+          delWet = null;
+          comp = null;
+          noiseBuf = null;
+        }
+      }
+
+      playBtn.addEventListener('click', start);
+      stopBtn.addEventListener('click', stop);
+
+      bpmSlider.addEventListener('input', () => {
+        bpmVal.textContent = bpmSlider.value;
+        clockEl.textContent = `00:00 / ${fmt((SONG_BARS * 4 * 60) / Number(bpmSlider.value))}`;
+      });
+
+      volSlider.addEventListener('input', () => {
+        volVal.textContent = `${volSlider.value}%`;
+        if (master) master.gain.value = Number(volSlider.value) / 100;
+      });
+
+      bpmVal.textContent = bpmSlider.value;
+      volVal.textContent = `${volSlider.value}%`;
+      setStatus('Stopped');
+      clockEl.textContent = `00:00 / ${fmt((SONG_BARS * 4 * 60) / Number(bpmSlider.value))}`;
+      draw();
+    })();
+  </script>
+</body>
+</html>
